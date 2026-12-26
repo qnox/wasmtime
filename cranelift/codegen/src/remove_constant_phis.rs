@@ -216,6 +216,82 @@ impl SolverState {
     }
 }
 
+/// Mark every formal that is only ever given itself and one other value as that
+/// value, repeating until nothing changes since marking one can expose another.
+///
+/// The other value is available where the formal is used: it was passed along
+/// every edge into the formal's block, so it dominates all of them, and with
+/// them the block.
+fn remove_phis_of_one_formal<'a>(
+    summaries: &SecondaryMap<Block, BlockSummary<'a>>,
+    entry_block: Block,
+    state: &mut SolverState,
+) {
+    // The edges into each block with formals.
+    let mut incoming = FxHashMap::<Block, SmallVec<[&OutEdge<'a>; 2]>>::default();
+    for summary in summaries.values() {
+        for edge in &summary.dests {
+            incoming.entry(edge.block).or_default().push(edge);
+        }
+    }
+
+    // Follow formals already found redundant to what they stand for.
+    fn resolve(state: &SolverState, mut value: Value) -> Value {
+        // A chain cannot be longer than the number of formals.
+        for _ in 0..state.absvals.len() {
+            match state.maybe_get(value) {
+                Some(AbstractValue::One(next)) => value = *next,
+                _ => break,
+            }
+        }
+        value
+    }
+
+    loop {
+        let mut changed = false;
+        for (block, summary) in summaries.iter() {
+            if block == entry_block {
+                continue;
+            }
+            let Some(edges) = incoming.get(&block) else {
+                continue;
+            };
+            for (index, formal) in summary.formals.iter().enumerate() {
+                if state.get(*formal) != AbstractValue::Many {
+                    continue;
+                }
+                let mut other = None;
+                let mut redundant = true;
+                for edge in edges {
+                    let BlockArg::Value(actual) = edge.args[index] else {
+                        redundant = false;
+                        break;
+                    };
+                    let actual = resolve(state, actual);
+                    if actual == *formal {
+                        continue;
+                    }
+                    match other {
+                        None => other = Some(actual),
+                        Some(seen) if seen == actual => {}
+                        Some(_) => {
+                            redundant = false;
+                            break;
+                        }
+                    }
+                }
+                if let (true, Some(other)) = (redundant, other) {
+                    state.set(*formal, AbstractValue::One(other));
+                    changed = true;
+                }
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+}
+
 /// Detect phis in `func` that will only ever produce one value, using a
 /// classic forward dataflow analysis.  Then remove them.
 #[inline(never)]
@@ -326,6 +402,14 @@ pub fn do_remove_constant_phis(func: &mut Function, domtree: &mut DominatorTree)
             break;
         }
     }
+
+    // The solver above only recognizes a formal that receives a single value
+    // defined by an instruction (or the entry block's formals). A formal that
+    // receives itself and one other *formal* is just as redundant, but that
+    // formal is not constant (an inner loop's copy of an outer loop's counter),
+    // so the solver sees two values flow in. Find those now, using the solved
+    // state to see through formals that were found constant.
+    remove_phis_of_one_formal(&summaries, entry_block, &mut state);
 
     let mut n_consts = 0;
     for absval in state.absvals.values() {

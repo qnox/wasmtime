@@ -3225,6 +3225,9 @@
 (decl fp_reg () PReg)
 (extern constructor fp_reg fp_reg)
 
+(decl tp_reg () PReg)
+(extern constructor tp_reg tp_reg)
+
 (decl sp_reg () PReg)
 (extern constructor sp_reg sp_reg)
 

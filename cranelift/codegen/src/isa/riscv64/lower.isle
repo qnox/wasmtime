@@ -2985,6 +2985,9 @@
 (rule (lower (get_stack_pointer _))
   (gen_mov_from_preg (sp_reg)))
 
+(rule (lower (get_thread_pointer _))
+  (gen_mov_from_preg (tp_reg)))
+
 (rule (lower (get_return_address _))
   (load_ra))
 

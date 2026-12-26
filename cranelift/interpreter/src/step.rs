@@ -1322,6 +1322,7 @@ where
         }
         Opcode::GetFramePointer => unimplemented!("GetFramePointer"),
         Opcode::GetStackPointer => unimplemented!("GetStackPointer"),
+        Opcode::GetThreadPointer => unimplemented!("GetThreadPointer"),
         Opcode::GetReturnAddress => unimplemented!("GetReturnAddress"),
         Opcode::X86Pshufb => unimplemented!("X86Pshufb"),
         Opcode::Blendv => unimplemented!("Blendv"),

@@ -922,6 +922,9 @@ fn aarch64_get_operands(inst: &mut Inst, collector: &mut impl OperandVisitor) {
         Inst::MovFromNZCV { rd } => {
             collector.reg_def(rd);
         }
+        Inst::MovFromThreadPointer { rd } => {
+            collector.reg_def(rd);
+        }
         Inst::BitfieldMove { rd, rn, .. } => {
             // The UBFM and SBFM instructions overwrite all bits in `rd`,
             // unlike BFM which is represented as `BitfieldMoveMod` instead.
@@ -2827,6 +2830,10 @@ impl Inst {
             &Inst::MovFromNZCV { rd } => {
                 let rd = pretty_print_reg(rd.to_reg());
                 format!("mrs {rd}, nzcv")
+            }
+            &Inst::MovFromThreadPointer { rd } => {
+                let rd = pretty_print_reg(rd.to_reg());
+                format!("mrs {rd}, tpidr_el0")
             }
             // Special case when `immr == 0` so that zero- and sign-extending
             // operations use the appropriate aliases, preserving the behavior

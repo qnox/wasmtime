@@ -111,6 +111,7 @@ impl Inst {
             | Inst::Unwind { .. }
             | Inst::DummyUse { .. }
             | Inst::LabelAddress { .. }
+            | Inst::ThreadPointer { .. }
             | Inst::SequencePoint => true,
 
             Inst::Atomic128RmwSeq { .. } | Inst::Atomic128XchgSeq { .. } => emit_info.cmpxchg16b(),
@@ -872,6 +873,11 @@ impl PrettyPrint for Inst {
                 format!("label_address {dst}, {label:?}")
             }
 
+            Inst::ThreadPointer { dst } => {
+                let dst = pretty_print_reg(dst.to_reg().to_reg(), 8);
+                format!("{dst} = thread_pointer")
+            }
+
             Inst::SequencePoint {} => {
                 format!("sequence_point")
             }
@@ -1283,6 +1289,10 @@ fn x64_get_operands(inst: &mut Inst, collector: &mut impl OperandVisitor) {
         }
 
         Inst::LabelAddress { dst, .. } => {
+            collector.reg_def(dst);
+        }
+
+        Inst::ThreadPointer { dst } => {
             collector.reg_def(dst);
         }
 

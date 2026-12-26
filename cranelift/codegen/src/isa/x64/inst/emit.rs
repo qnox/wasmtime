@@ -1865,6 +1865,26 @@ pub(crate) fn emit(
             asm::inst::lea_rm64::new(*dst, Amode::rip_relative(*label)).emit(sink, info, state);
         }
 
+        Inst::ThreadPointer { dst } => {
+            // movq %fs:0, dst
+            //
+            // The segment override, REX.W (and REX.R for r8 to r15), `mov r64, r/m64`, a ModRM
+            // byte selecting a SIB byte, and a SIB byte with neither base nor index, which
+            // makes the operand the absolute 32-bit displacement of zero.
+            let dst = dst.to_reg().to_reg().to_real_reg().unwrap().hw_enc();
+            sink.put_data(&[
+                0x64,
+                0x48 | ((dst >> 3) << 2),
+                0x8b,
+                ((dst & 7) << 3) | 0b100,
+                0x25,
+                0x00,
+                0x00,
+                0x00,
+                0x00,
+            ]);
+        }
+
         Inst::SequencePoint { .. } => {
             // Nothing.
         }

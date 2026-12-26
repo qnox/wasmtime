@@ -2719,6 +2719,9 @@
 (rule (lower (get_stack_pointer _))
       (aarch64_sp))
 
+(rule (lower (get_thread_pointer _))
+      (aarch64_thread_pointer))
+
 (rule (lower (get_return_address _))
       (aarch64_link))
 

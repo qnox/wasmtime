@@ -328,6 +328,9 @@
        (LabelAddress (dst WritableGpr)
                      (label MachLabel))
 
+       ;; Loads the thread pointer, `mov dst, fs:[0]`.
+       (ThreadPointer (dst WritableGpr))
+
        ;; A pseudoinstruction that serves as a sequence point.
        (SequencePoint)
 
@@ -4772,6 +4775,13 @@
 (rule (x64_label_address label)
       (let ((dst WritableGpr (temp_writable_gpr))
             (_ Unit (emit (MInst.LabelAddress dst label))))
+        dst))
+
+;; Helper for emitting ThreadPointer.
+(decl x64_thread_pointer () Gpr)
+(rule (x64_thread_pointer)
+      (let ((dst WritableGpr (temp_writable_gpr))
+            (_ Unit (emit (MInst.ThreadPointer dst))))
         dst))
 
 ;;;; Automatic conversions ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

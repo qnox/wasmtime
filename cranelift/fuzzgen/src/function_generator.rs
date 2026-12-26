@@ -843,6 +843,7 @@ static OPCODE_SIGNATURES: LazyLock<Vec<OpcodeSignature>> = LazyLock::new(|| {
                 (Opcode::SetPinnedReg),
                 (Opcode::GetFramePointer),
                 (Opcode::GetStackPointer),
+                (Opcode::GetThreadPointer),
                 (Opcode::GetReturnAddress),
                 (Opcode::Blendv),
                 (Opcode::X86Pmulhrsw),

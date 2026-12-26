@@ -894,6 +894,10 @@
        (MovFromNZCV
         (rd WritableReg))
 
+       ;; Move from the thread pointer (actually a `MRS Xn, TPIDR_EL0` insn).
+       (MovFromThreadPointer
+        (rd WritableReg))
+
        ;; A machine call instruction. N.B.: this allows only a +/- 128MB offset (it uses a relocation
        ;; of type `Reloc::Arm64Call`); if the destination distance is not `RelocDistance::Near`, the
        ;; code should use a `LoadExtName` / `CallInd` sequence instead, allowing an arbitrary 64-bit
@@ -4784,6 +4788,12 @@
 (decl aarch64_sp () Reg)
 (rule (aarch64_sp)
       (mov_from_preg (preg_sp)))
+
+(decl aarch64_thread_pointer () Reg)
+(rule (aarch64_thread_pointer)
+      (let ((dst WritableReg (temp_writable_reg $I64))
+            (_ Unit (emit (MInst.MovFromThreadPointer dst))))
+        dst))
 
 (decl aarch64_fp () Reg)
 (rule (aarch64_fp)

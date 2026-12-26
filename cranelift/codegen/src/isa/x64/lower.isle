@@ -4205,6 +4205,9 @@
 (rule (lower (get_stack_pointer _))
       (x64_rsp))
 
+(rule (lower (get_thread_pointer _))
+      (x64_thread_pointer))
+
 (rule (lower (get_return_address _))
       (x64_mov_rm64 (Amode.ImmReg 8 (x64_rbp) (mem_flags_trusted_data))))
 

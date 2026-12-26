@@ -58,14 +58,14 @@ fn test_x64_emit() {
     let w_rbx = Writable::<Reg>::from_reg(rbx);
     let w_rcx = Writable::<Reg>::from_reg(rcx);
     let w_rdx = Writable::<Reg>::from_reg(rdx);
-    let _w_rsi = Writable::<Reg>::from_reg(rsi);
+    let w_rsi = Writable::<Reg>::from_reg(rsi);
     let _w_rsp = Writable::<Reg>::from_reg(rsp);
     let _w_rbp = Writable::<Reg>::from_reg(rbp);
-    let _w_r8 = Writable::<Reg>::from_reg(r8);
+    let w_r8 = Writable::<Reg>::from_reg(r8);
     let _w_r9 = Writable::<Reg>::from_reg(r9);
     let w_r11 = Writable::<Reg>::from_reg(r11);
     let _w_r14 = Writable::<Reg>::from_reg(r14);
-    let _w_r15 = Writable::<Reg>::from_reg(r15);
+    let w_r15 = Writable::<Reg>::from_reg(r15);
 
     let _w_xmm0 = Writable::<Reg>::from_reg(xmm0);
     let _w_xmm1 = Writable::<Reg>::from_reg(xmm1);
@@ -340,6 +340,22 @@ fn test_x64_emit() {
         "8B050000000065488B0C2558000000488B04C1488D8000000000",
         "rax = coff_tls_get_addr User(userextname0)",
     ));
+
+    // The thread pointer is `%fs:0`: REX.R selects a register above rdi.
+    for (dst, bytes, text) in [
+        (w_rax, "64488B042500000000", "rax = thread_pointer"),
+        (w_rsi, "64488B342500000000", "rsi = thread_pointer"),
+        (w_r8, "644C8B042500000000", "r8 = thread_pointer"),
+        (w_r15, "644C8B3C2500000000", "r15 = thread_pointer"),
+    ] {
+        insns.push((
+            Inst::ThreadPointer {
+                dst: WritableGpr::from_writable_reg(dst).unwrap(),
+            },
+            bytes,
+            text,
+        ));
+    }
 
     // ========================================================
     // Actually run the tests!

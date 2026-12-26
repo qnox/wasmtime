@@ -1,0 +1,22 @@
+test run
+target x86_64
+
+; The word at the thread pointer is the pointer itself on x86-64, in the thread control block that
+; every ABI this runs on lays out.
+function %thread_pointer_points_at_itself() -> i8 {
+block0:
+    v0 = get_thread_pointer.i64
+    v1 = load.i64 notrap aligned v0
+    v2 = icmp eq v0, v1
+    return v2
+}
+; run: %thread_pointer_points_at_itself() == 1
+
+function %thread_pointer_is_not_null() -> i8 {
+block0:
+    v0 = get_thread_pointer.i64
+    v1 = iconst.i64 0
+    v2 = icmp ne v0, v1
+    return v2
+}
+; run: %thread_pointer_is_not_null() == 1

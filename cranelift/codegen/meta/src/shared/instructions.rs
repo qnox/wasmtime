@@ -1344,6 +1344,23 @@ pub(crate) fn define(
 
     ig.push(
         Inst::new(
+            "get_thread_pointer",
+            r#"
+        Get the address that the platform's ABI keeps in the thread pointer.
+
+        This is `%fs:0` on x86-64 (the thread control block's pointer to itself, which a
+        `mov` from a thread-local base register would be as well), `tpidr_el0` on aarch64, and
+        `tp` on riscv64. It is the base of the thread's local storage that local-exec accesses
+        add a link-time offset to. A target that does not implement the instruction rejects it
+        when lowering.
+        "#,
+            &formats.nullary,
+        )
+        .operands_out(&[Operand::new("addr", iAddr)]),
+    );
+
+    ig.push(
+        Inst::new(
             "get_stack_pointer",
             r#"
         Get the address in the stack pointer register.

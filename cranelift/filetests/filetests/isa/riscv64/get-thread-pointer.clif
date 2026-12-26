@@ -1,0 +1,20 @@
+test compile precise-output
+set unwind_info=false
+target riscv64
+
+function %thread_pointer() -> i64 {
+block0:
+    v0 = get_thread_pointer.i64
+    return v0
+}
+
+; VCode:
+; block0:
+;   mv a0,tp
+;   ret
+;
+; Disassembled:
+; block0: ; offset 0x0
+;   mv a0, tp
+;   ret
+

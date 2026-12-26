@@ -3365,6 +3365,9 @@ impl MachInstEmit for Inst {
             &Inst::MovFromNZCV { rd } => {
                 sink.put4(0xd53b4200 | machreg_to_gpr(rd.to_reg()));
             }
+            &Inst::MovFromThreadPointer { rd } => {
+                sink.put4(0xd53bd040 | machreg_to_gpr(rd.to_reg()));
+            }
             &Inst::BitfieldMove {
                 size,
                 bfm_op,

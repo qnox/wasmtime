@@ -1132,8 +1132,8 @@ block0(v0: i32):
 ;     v12 = iadd v9, v11
 ;     v1 = iconst.i32 7
 ;     v13 = imul v12, v1  ; v1 = 7
-;     v15 = icmp eq v0, v13
-;     return v15
+;     v19 = icmp eq v0, v13
+;     return v19
 ; }
 
 function %srem_zero_shared_remainder(i32) -> i32, i8 {

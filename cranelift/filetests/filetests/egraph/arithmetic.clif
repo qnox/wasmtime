@@ -433,9 +433,9 @@ block0(v0: i32):
   v3 = imul v0, v1
   v4 = icmp eq v3, v2
   return v4
-  ; check: v5 = iconst.i32 6
-  ; check: v6 = icmp eq v0, v5
-  ; return v6
+  ; check: v9 = iconst.i32 6
+  ; check: v10 = icmp eq v0, v9
+  ; return v10
 }
 
 function %ne_mul_odd(i32) -> i8 {
@@ -445,9 +445,9 @@ block0(v0: i32):
   v3 = imul v0, v1
   v4 = icmp ne v3, v2
   return v4
-  ; check: v5 = iconst.i32 6
-  ; check: v6 = icmp ne v0, v5
-  ; return v6
+  ; check: v9 = iconst.i32 6
+  ; check: v10 = icmp ne v0, v9
+  ; return v10
 }
 
 ;; ~(x + y) --> (~x) + (-y)

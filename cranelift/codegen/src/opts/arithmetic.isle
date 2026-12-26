@@ -193,6 +193,20 @@
 (rule (simplify (imul ty x (iconst _ (imm64_power_of_two c))))
       (ishl ty x (iconst ty (imm64 c))))
 
+;; x*(2^k - 1) == (x<<k) - x and x*(2^k + 1) == (x<<k) + x. A shift and an
+;; add or subtract has a shorter dependency chain than a multiply, which is the
+;; common shape of hash code loops (`h * 31 + c`).
+(rule (simplify (imul (fits_in_64 ty) x (iconst_u ty c)))
+      (if-let true (u64_lt_eq 3 c))
+      ;; `c + 1` must not wrap around to a shift by the full width.
+      (if-let true (u64_lt c (ty_umax ty)))
+      (if-let (imm64_power_of_two k) (imm64 (u64_add c 1)))
+      (isub ty (ishl ty x (iconst ty (imm64 k))) x))
+(rule (simplify (imul (fits_in_64 ty) x (iconst_u ty c)))
+      (if-let true (u64_lt_eq 3 c))
+      (if-let (imm64_power_of_two k) (imm64 (u64_sub c 1)))
+      (iadd ty (ishl ty x (iconst ty (imm64 k))) x))
+
 ;; fneg(fneg(x)) == x
 (rule (simplify (fneg ty (fneg ty x))) (subsume x))
 

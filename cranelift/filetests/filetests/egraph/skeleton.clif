@@ -209,9 +209,9 @@ block0:
 
 ; function %cprop_urem() -> i32 fast {
 ; block0:
-;     v33 = iconst.i32 6
-;     v2 -> v33
-;     return v33  ; v33 = 6
+;     v37 = iconst.i32 6
+;     v2 -> v37
+;     return v37  ; v37 = 6
 ; }
 
 function %cprop_sdiv() -> i32 {
@@ -285,9 +285,9 @@ block0:
 
 ; function %cprop_srem() -> i32 fast {
 ; block0:
-;     v26 = iconst.i32 -3
-;     v2 -> v26
-;     return v26  ; v26 = -3
+;     v30 = iconst.i32 -3
+;     v2 -> v30
+;     return v30  ; v30 = -3
 ; }
 
 function %udiv_by_one(i32) -> i32 {

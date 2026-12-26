@@ -1,0 +1,45 @@
+test interpret
+test run
+set opt_level=speed
+target x86_64
+target x86_64 has_avx
+target aarch64
+target s390x
+target riscv64
+target riscv64 has_c has_zcb
+target pulley32
+target pulley32be
+target pulley64
+target pulley64be
+
+function %masked_i32(i32) -> i64 {
+block0(v0: i32):
+    v1 = iconst.i32 255
+    v2 = band v0, v1
+    v3 = sextend.i64 v2
+    return v3
+}
+; run: %masked_i32(0) == 0
+; run: %masked_i32(-1) == 255
+; run: %masked_i32(0x80000000) == 0
+; run: %masked_i32(0x1234) == 0x34
+
+function %masked_i8(i8) -> i64 {
+block0(v0: i8):
+    v1 = iconst.i8 127
+    v2 = band v0, v1
+    v3 = sextend.i64 v2
+    return v3
+}
+; run: %masked_i8(-1) == 127
+; run: %masked_i8(0x80) == 0
+
+function %sign_bit_mask_i8(i8) -> i64 {
+block0(v0: i8):
+    v1 = iconst.i8 128
+    v2 = band v0, v1
+    v3 = sextend.i64 v2
+    return v3
+}
+; run: %sign_bit_mask_i8(-1) == -128
+; run: %sign_bit_mask_i8(127) == 0

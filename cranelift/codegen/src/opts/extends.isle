@@ -24,6 +24,14 @@
       (if-let true (u64_eq mask (ty_mask narrow)))
       (uextend wide x))
 
+;; Masking with a constant whose sign bit is clear leaves a non-negative
+;; value, so sign-extending the result is the same as zero-extending it. The
+;; zero-extending form is free where the mask instruction already clears the
+;; upper half of the register.
+(rule (simplify (sextend ty (band narrow x (iconst_u narrow mask))))
+      (if-let true (u64_lt_eq mask (ty_smax narrow)))
+      (uextend ty (band narrow x (iconst_u narrow mask))))
+
 ;; 32-bit integers zero-extended to 64-bit integers are never negative
 (rule (simplify
        (has_type ty

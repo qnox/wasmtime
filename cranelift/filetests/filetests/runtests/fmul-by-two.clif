@@ -1,0 +1,41 @@
+test interpret
+test run
+set opt_level=speed
+target x86_64
+target x86_64 has_avx
+target aarch64
+target s390x
+target riscv64
+target riscv64 has_c has_zcb
+target pulley32
+target pulley32be
+target pulley64
+target pulley64be
+
+function %fmul_two_f64(f64) -> f64 {
+block0(v0: f64):
+    v1 = f64const 0x1.0p1
+    v2 = fmul v0, v1
+    return v2
+}
+; run: %fmul_two_f64(0x1.8p0) == 0x1.8p1
+; run: %fmul_two_f64(-0x1.8p0) == -0x1.8p1
+; run: %fmul_two_f64(0x0.0p0) == 0x0.0p0
+; run: %fmul_two_f64(-0x0.0p0) == -0x0.0p0
+; run: %fmul_two_f64(0x1.fffffffffffffp1023) == +Inf
+; run: %fmul_two_f64(0x0.0000000000001p-1022) == 0x0.0000000000002p-1022
+; run: %fmul_two_f64(+Inf) == +Inf
+; run: %fmul_two_f64(-Inf) == -Inf
+; run: %fmul_two_f64(+NaN) == +NaN
+
+function %fmul_two_f32_lhs(f32) -> f32 {
+block0(v0: f32):
+    v1 = f32const 0x1.0p1
+    v2 = fmul v1, v0
+    return v2
+}
+; run: %fmul_two_f32_lhs(0x1.8p0) == 0x1.8p1
+; run: %fmul_two_f32_lhs(-0x0.0p0) == -0x0.0p0
+; run: %fmul_two_f32_lhs(0x1.fffffep127) == +Inf
+; run: %fmul_two_f32_lhs(-Inf) == -Inf
+; run: %fmul_two_f32_lhs(+NaN) == +NaN

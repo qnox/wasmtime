@@ -206,6 +206,18 @@
 (rule fmul_fneg_fneg (simplify (fmul ty (fneg ty x) (fneg ty y)))
       (fmul ty x y))
 
+;; `x * 2.0` is exactly `x + x` for every x (including NaN, infinities,
+;; subnormals and signed zeros), and an add takes no constant operand, so no
+;; constant has to be materialized in a register.
+(rule fmul_two_f32_rhs (simplify (fmul $F32 x (f32const $F32 (u32_from_ieee32 0x40000000))))
+      (fadd $F32 x x))
+(rule fmul_two_f32_lhs (simplify (fmul $F32 (f32const $F32 (u32_from_ieee32 0x40000000)) x))
+      (fadd $F32 x x))
+(rule fmul_two_f64_rhs (simplify (fmul $F64 x (f64const $F64 (u64_from_ieee64 0x4000000000000000))))
+      (fadd $F64 x x))
+(rule fmul_two_f64_lhs (simplify (fmul $F64 (f64const $F64 (u64_from_ieee64 0x4000000000000000)) x))
+      (fadd $F64 x x))
+
 ;; Detect people open-coding `mulhi`: (x as big * y as big) >> bits
 ;; LLVM doesn't have an intrinsic for it, so you'll see it in code like
 ;; <https://github.com/rust-lang/rust/blob/767453eb7ca188e991ac5568c17b984dd4893e77/library/core/src/num/mod.rs#L174-L180>

@@ -3,6 +3,7 @@
 mod div_const;
 
 use crate::egraph::{NewOrExistingInst, OptimizeCtx, inst_ctrl_type};
+use crate::ir::GlobalValueData;
 pub use crate::ir::condcodes::{FloatCC, IntCC};
 use crate::ir::dfg::ValueDef;
 pub use crate::ir::immediates::{Ieee16, Ieee32, Ieee64, Ieee128, Imm64, Offset32, Uimm8, V128Imm};
@@ -290,6 +291,15 @@ impl<'a, 'b, 'c> generated_code::Context for IsleContext<'a, 'b, 'c> {
             Some(func_ref)
         } else {
             None
+        }
+    }
+
+    fn colocated_symbol(&mut self, global_value: GlobalValue) -> Option<GlobalValue> {
+        match self.ctx.func.global_values[global_value] {
+            GlobalValueData::Symbol {
+                colocated: true, ..
+            } => Some(global_value),
+            _ => None,
         }
     }
 

@@ -37,3 +37,9 @@
 ;; a load (from the GOT, for instance), so they are left alone.
 (rule (simplify x @ (func_addr _ (colocated_func_ref _)))
       (remat x))
+
+;; The same holds for the addresses of colocated symbols. Without this, loop
+;; invariant code motion also hoists such an address out of a loop, where it
+;; occupies a register, or a stack slot, for the whole loop.
+(rule (simplify x @ (symbol_value _ (colocated_symbol _)))
+      (remat x))

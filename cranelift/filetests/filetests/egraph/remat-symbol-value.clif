@@ -1,0 +1,31 @@
+test optimize
+set opt_level=speed
+target x86_64
+
+;; The address of the colocated symbol `%g` is recomputed in the loop. The
+;; address of `%h`, which may need a load, is computed once outside it.
+
+function %f(i32) {
+    gv0 = symbol colocated %g
+    gv1 = symbol %h
+
+block0(v0: i32):
+    jump block1(v0)
+
+block1(v1: i32):
+    v2 = symbol_value.i64 gv0
+    v3 = symbol_value.i64 gv1
+    store v1, v2
+    store v1, v3
+    v4 = iconst.i32 1
+    v5 = isub v1, v4
+    brif v5, block1(v5), block2
+
+block2:
+    return
+}
+
+; check:  block0(v0: i32):
+; check:      symbol_value.i64 gv1
+; check:  block1(v1: i32):
+; check:      symbol_value.i64 gv0

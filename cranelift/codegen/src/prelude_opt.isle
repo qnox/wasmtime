@@ -74,6 +74,15 @@
 (decl colocated_func_ref (FuncRef) FuncRef)
 (extern extractor colocated_func_ref colocated_func_ref)
 
+;; The verifier does not model what a `GlobalValue` contains.
+(model GlobalValue (type !))
+
+;; Matches a global value naming a `colocated` symbol, whose address is computed
+;; relative to the program counter.
+(spec (colocated_symbol global_value) (provide (= result global_value)))
+(decl colocated_symbol (GlobalValue) GlobalValue)
+(extern extractor colocated_symbol colocated_symbol)
+
 ;; If `block` is a "just trap" block (its terminator is an unconditional `trap`
 ;; and all of its other instructions are pure) return the trap code of that
 ;; terminating `trap`.
